@@ -37,7 +37,7 @@ export function createGame(seed) {
     toasts: [],
     stats: { gathered: 0, built: 0, slain: 0, eaten: 0, chopped: 0 },
     best: 0,
-    spawnTimer: 0,
+    spawnTimer: 6, // first wolf of a night waits a few seconds after dark
     wasNight: false,
     buildMode: null, // 'campfire' | 'spikes' | null
     buildGhost: null, // {x, y, ok} while placing
@@ -391,7 +391,7 @@ export function stepGame(game, input, sfx, rng) {
         }
       }
     }
-    if (i >= game.wolves.length) continue;
+    if (w.hp <= 0) continue; // killed by a trap above: no posthumous bite
     // Contact attack.
     if (d < 30 + w.radius && w.attackCd <= 0 && p.hp > 0) {
       w.attackCd = WOLF.attackCooldown;

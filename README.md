@@ -27,6 +27,7 @@ Then open http://localhost:8080 in a desktop browser. No build step, no network 
 | Build spike trap (4 wood) | 2, then click open ground |
 | Cancel placing | Esc |
 | Mute | M |
+| Pause / unpause | P |
 | Restart after death | R |
 
 ## Surviving the vale

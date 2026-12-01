@@ -74,7 +74,7 @@ function frame(now) {
       }
       if (game.screen === SCREEN_PLAY && !game.userPaused) stepGame(game, input, sfx, rng);
       else if (game.screen === SCREEN_TITLE) game.time += STEP;
-      else if (!game.userPaused) game.time += STEP;
+      else if (game.screen === SCREEN_OVER) game.time += STEP; // game over: no pause state, keep the prompt pulsing
     }
     input.endFrame();
   }

@@ -25,7 +25,7 @@ export function createWolf(x, y, day, rng) {
     x, y,
     radius: WOLF.radius,
     // Gait phase from the seeded RNG so the same seed walks the same way.
-    walkPhase: rng ? rng.range(0, 6) : 0,
+    walkPhase: rng.range(0, 6), // rng is required, like in spawnBurst
     hp: WOLF.baseHp + WOLF.hpPerDay * (day - 1),
     maxHp: WOLF.baseHp + WOLF.hpPerDay * (day - 1),
     speed: WOLF.speed + WOLF.speedPerDay * (day - 1),

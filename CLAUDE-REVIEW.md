@@ -58,3 +58,29 @@ The gate is ≥ 90/100.
   the import; the pause test then passed and all 4 screenshots re-rendered clean.
 - Re-verified after the fixes: 4 screenshots re-rendered (no JS errors), pause test
   PASS, interactive smoke test passes.
+
+## Round 3 — 2026-12-01 ~02:30 UTC — 87/100
+
+- Completeness 23/25, Visuals 22/25, Playability 21/25, Code quality 21/25.
+- All 3 round-2 fixes verified; pause logic and score-breakdown arithmetic verified.
+  Remaining MUST FIX (4 items):
+  1. `createWolf` still had an `rng ?` fallback guard.
+  2. Dead post-splice guard `if (i >= game.wolves.length) continue;` in the wolf loop.
+  3. README controls table missing P.
+  4. `game.time` freeze if `SCREEN_OVER` were ever reached with `userPaused = true`.
+- Fixes applied, with two corrections to the reviewer's suggestions (verified, not blindly
+  applied):
+  1. `createWolf` now requires `rng` (`walkPhase: rng.range(0, 6)`).
+  2. The post-splice guard was NOT dead — removing it outright would have let a
+     trap-killed wolf bite posthumously in the same step (the `break` exits only the
+     inner spike loop). Replaced with the precise `if (w.hp <= 0) continue;` after the
+     spike loop.
+  3. README controls table now lists P.
+  4. The reviewer's literal fix (`else game.time += STEP`) was WRONG: it made time
+     advance while paused on PLAY (pause test failed, screenshots shifted). Correct fix:
+     `else if (game.screen === SCREEN_OVER) game.time += STEP;` — pause test passes
+     again and screenshots are back to their verified frames.
+  5. Extra from the playability notes: first wolf of a night now waits 6s after dark
+     (`spawnTimer: 6`), a small grace period for night 1.
+- Re-verified after the fixes: 4 screenshots re-rendered (no JS errors), pause test
+  PASS, interactive smoke test passes, night shot re-inspected visually.
