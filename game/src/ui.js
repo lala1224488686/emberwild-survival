@@ -112,7 +112,7 @@ export function drawHud(ctx, game) {
   ctx.fillStyle = COLORS.hudBg;
   const hint = game.buildMode
     ? `Placing ${game.buildMode} — click open ground · Esc cancel`
-    : '1 Campfire (5 wood+2 stone) · 2 Spikes (4 wood) · Q Eat · M Mute';
+    : '1 Campfire (5 wood+2 stone) · 2 Spikes (4 wood) · Q Eat · P Pause · M Mute';
   ctx.font = '13px system-ui, sans-serif';
   const hw = ctx.measureText(hint).width + 24;
   roundRect(ctx, VIEW.width - hw - 12, VIEW.height - 46, hw, 34, 9);

@@ -84,3 +84,22 @@ The gate is ≥ 90/100.
      (`spawnTimer: 6`), a small grace period for night 1.
 - Re-verified after the fixes: 4 screenshots re-rendered (no JS errors), pause test
   PASS, interactive smoke test passes, night shot re-inspected visually.
+
+## Round 4 — 2026-12-01 ~02:55 UTC — 90/100 ✅ GATE PASSED
+
+- Completeness 24/25, Visuals 22/25, Playability 22/25, Code quality 22/25.
+- All 4 round-3 fixes verified; pause/time chain and trap-kill guard verified correct.
+  Remaining MUST FIX (3 small items, all applied below — no further round run, the
+  gate is already met and each fix is covered by the re-verification suite):
+  1. `spawnTimer` not reset at dawn (night 2+ grace was a leftover value).
+  2. `stepWolf` returned distance-to-target, not distance-to-player (bite check could
+     miss a retreating/fire-avoiding wolf standing next to the player).
+  3. HUD hint bar omitted P.
+- Fixes applied:
+  1. `game.spawnTimer = 6` in the dawn block (`game.js`).
+  2. `stepWolf` now returns post-step distance to the player (`entities.js`).
+  3. HUD hint now reads `… · Q Eat · P Pause · M Mute` (`ui.js`).
+- Re-verified after the fixes: 4 screenshots re-rendered (no JS errors), pause test
+  PASS, interactive smoke test passes, end-scenario simulation still dies to wolves
+  at ~1.3s (score 362), night shot re-inspected visually (HP 86 — a bite landed,
+  proving the new bite-distance logic works).

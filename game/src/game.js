@@ -238,6 +238,7 @@ export function stepGame(game, input, sfx, rng) {
     game.dayT -= 1;
     game.day += 1;
     game.wolves.length = 0; // dawn sends the pack home at once, no stragglers
+    game.spawnTimer = 6; // every night's first wolf waits a few seconds after dark
     toast(game, `Day ${game.day} — you survived the night!  +${SCORE.perDay} pts`);
     if (sfx) sfx.dawn();
   }

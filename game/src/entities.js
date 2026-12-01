@@ -72,7 +72,9 @@ export function stepWolf(wolf, player, fires, now, dt) {
   wolf.walkPhase += dt * 9;
   wolf.attackCd = Math.max(0, wolf.attackCd - dt);
   wolf.flash = Math.max(0, wolf.flash - dt);
-  return d;
+  // Return the distance to the player (not to the wolf's current target, which can be
+  // a retreat or fire-avoidance point): the bite check must measure player proximity.
+  return dist(wolf.x, wolf.y, player.x, player.y);
 }
 
 /** A short-lived speck: wood chips, leaves, blood, embers, sparkles. */
