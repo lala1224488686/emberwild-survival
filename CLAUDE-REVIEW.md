@@ -33,3 +33,28 @@ The gate is ≥ 90/100.
   survives 40s at full HP. (Also added a wolf post-bite retreat so bites stagger.)
 - Re-verified after the fixes: 4 screenshots re-rendered (no JS errors), interactive
   keyboard+mouse smoke test passes (gathered wood 3 + stone 3, ate a berry).
+
+## Round 2 — 2026-12-01 ~02:00 UTC — 82/100
+
+- Completeness 22/25, Visuals 21/25, Playability 20/25, Code quality 19/25.
+- All 9 round-1 fixes verified in code; the wolf-`radius` bug fix verified (bites, spear
+  range, spikes all work). Remaining MUST FIX (3 items):
+  - Bug A (medium): double-splice in the spike-trap loop — a trap kill kept iterating
+    over the remaining spikes with a stale wolf reference and could splice a second wolf.
+  - Bug B (low): `spawnBurst` kept a `Math.random` fallback when `rng` was omitted.
+  - Bug C (cosmetic): stale `render.js` module comment still claimed the title/game-over
+    screens.
+- Fixes applied:
+  1. `break` after a trap kill in the spike loop (`game.js`).
+  2. `spawnBurst` now requires `rng` (`const rnd = () => rng.next()`); zero `Math.random`
+     left in `entities.js`. `rng` threaded through `gatherHit`/`attack`/`tryBuild`
+     signatures and all their call sites in `stepGame`.
+  3. `render.js` module comment corrected.
+  4. Extras from the round-2 notes: P pause added (`userPaused`, separate from the
+     shot-mode freeze; verified by a Playwright test — game time froze at 1.07s while
+     paused and resumed after), and the game-over screen now shows a score breakdown
+     (`Days 200 · Wolves 100 · Gathered 62 · Built 0` = 362, arithmetic checked).
+- Caught while wiring pause: `render.js` used `SCREEN_PLAY` without importing it — fixed
+  the import; the pause test then passed and all 4 screenshots re-rendered clean.
+- Re-verified after the fixes: 4 screenshots re-rendered (no JS errors), pause test
+  PASS, interactive smoke test passes.

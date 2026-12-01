@@ -1,9 +1,10 @@
-// Emberwild — the painter. One file, one job: draw the world, the creatures, the night and
-// the HUD onto the canvas, plus the title and game-over screens. It only reads game state.
+// Emberwild — the painter. One file, one job: draw the world, the creatures and the night
+// onto the canvas. The HUD, title screen and game-over screen are delegated to ui.js.
+// It only reads game state.
 
 import { VIEW, WORLD, PLAYER, FIRE, COLORS } from './config.js';
-import { nightFactor, SCREEN_TITLE, SCREEN_OVER } from './game.js';
-import { drawHud, drawTitle, drawGameOver } from './ui.js';
+import { nightFactor, SCREEN_TITLE, SCREEN_PLAY, SCREEN_OVER } from './game.js';
+import { drawHud, drawTitle, drawGameOver, drawPaused } from './ui.js';
 import { inLake } from './world.js';
 import { clamp, lerp } from './random.js';
 
@@ -527,4 +528,5 @@ export function drawGame(ctx, game, time) {
   if (game.screen !== SCREEN_TITLE) drawHud(ctx, game);
   if (game.screen === SCREEN_TITLE) drawTitle(ctx, game);
   if (game.screen === SCREEN_OVER) drawGameOver(ctx, game);
+  if (game.screen === SCREEN_PLAY) drawPaused(ctx, game);
 }

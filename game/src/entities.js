@@ -76,8 +76,8 @@ export function stepWolf(wolf, player, fires, now, dt) {
 }
 
 /** A short-lived speck: wood chips, leaves, blood, embers, sparkles. */
-export function spawnBurst(particles, x, y, color, count, speed = 120, life = 0.6, size = 4, rng = null) {
-  const rnd = rng ? () => rng.next() : Math.random;
+export function spawnBurst(particles, x, y, color, count, speed = 120, life = 0.6, size = 4, rng) {
+  const rnd = () => rng.next(); // rng is required: particles stay seeded, no silent fallback
   for (let i = 0; i < count; i += 1) {
     const a = rnd() * Math.PI * 2;
     const v = speed * (0.4 + rnd() * 0.8);

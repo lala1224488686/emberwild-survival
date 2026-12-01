@@ -68,9 +68,13 @@ function frame(now) {
         startRun(game);
         announce('Playing. Gather wood, stone and food before nightfall.');
       }
-      if (game.screen === SCREEN_PLAY) stepGame(game, input, sfx, rng);
+      if (game.screen === SCREEN_PLAY && input.wasPressed('p')) {
+        game.userPaused = !game.userPaused;
+        announce(game.userPaused ? 'Paused. Press P to resume.' : 'Playing.');
+      }
+      if (game.screen === SCREEN_PLAY && !game.userPaused) stepGame(game, input, sfx, rng);
       else if (game.screen === SCREEN_TITLE) game.time += STEP;
-      else game.time += STEP;
+      else if (!game.userPaused) game.time += STEP;
     }
     input.endFrame();
   }

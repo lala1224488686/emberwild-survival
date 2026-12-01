@@ -43,6 +43,7 @@ export function createGame(seed) {
     buildGhost: null, // {x, y, ok} while placing
     overReason: '',
     warnedHunger: false,
+    userPaused: false, // P toggles this during play; the shot-mode freeze is `paused`
     muted: false,
     camera: { x: clamp(world.spawn.x - VIEW.width / 2, 0, WORLD.width - VIEW.width), y: clamp(world.spawn.y - VIEW.height / 2, 0, WORLD.height - VIEW.height) },
     autoMove: null, // {x, y} unit vector, set by the demo autopilot
@@ -386,6 +387,7 @@ export function stepGame(game, input, sfx, rng) {
           game.inv.food += WOLF.meatDrop;
           spawnFloat(game.floats, w.x, w.y - 20, `Trap kill! +${WOLF.meatDrop} Meat`, '#ffd166');
           if (sfx) sfx.wolfDie();
+          break; // the wolf is gone: stop checking the other spikes this step
         }
       }
     }

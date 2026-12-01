@@ -2,7 +2,7 @@
 // day clock, score, inventory, hints), the title screen and the game-over screen. It only
 // reads game state; the world itself is drawn by render.js.
 
-import { VIEW, PLAYER, COLORS } from './config.js';
+import { VIEW, PLAYER, COLORS, SCORE } from './config.js';
 import { nightFactor, clockLabel, score } from './game.js';
 import { clamp } from './random.js';
 
@@ -197,6 +197,7 @@ export function drawTitle(ctx, game) {
     'E — gather nearby      F — spear swing      Q — eat berries',
     '1 — build campfire (heals, holds wolves off)',
     '2 — build spike trap (4 wood)      R — restart after death',
+    'P — pause',
   ];
   controls.forEach((l, i) => ctx.fillText(l, VIEW.width / 2, 388 + i * 26));
   const pulse = 0.65 + 0.35 * Math.sin(game.time * 3);
@@ -234,16 +235,38 @@ export function drawGameOver(ctx, game) {
     `Built: ${game.stats.built}    Berries eaten: ${game.stats.eaten}`,
   ];
   rows.forEach((l, i) => ctx.fillText(l, VIEW.width / 2, 330 + i * 28));
+  ctx.fillStyle = '#b8b09a';
+  ctx.font = '14px system-ui, sans-serif';
+  const parts = [
+    `Days ${(game.day - 1) * SCORE.perDay}`,
+    `Wolves ${game.stats.slain * SCORE.perWolf}`,
+    `Gathered ${game.stats.gathered * SCORE.perGather}`,
+    `Built ${game.stats.built * SCORE.perBuild}`,
+  ];
+  ctx.fillText(parts.join('  ·  '), VIEW.width / 2, 418);
   const pulse = 0.65 + 0.35 * Math.sin(game.time * 3);
   ctx.globalAlpha = pulse;
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 19px system-ui, sans-serif';
-  ctx.fillText('Press R to try again', VIEW.width / 2, 470);
+  ctx.fillText('Press R to try again', VIEW.width / 2, 452);
   ctx.globalAlpha = 1;
   if (game.best > 0) {
     ctx.fillStyle = COLORS.gold;
     ctx.font = '15px system-ui, sans-serif';
-    ctx.fillText(`Best score: ${game.best}`, VIEW.width / 2, 500);
+    ctx.fillText(`Best score: ${game.best}`, VIEW.width / 2, 484);
   }
 }
 
+
+/** "Paused" veil over a live game (the shot-mode freeze uses `paused`, not this). */
+export function drawPaused(ctx, game) {
+  if (!game.userPaused) return;
+  ctx.fillStyle = 'rgba(6, 10, 6, 0.55)';
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = COLORS.cream;
+  ctx.font = 'bold 40px Georgia, serif';
+  ctx.fillText('PAUSED', VIEW.width / 2, VIEW.height / 2 - 8);
+  ctx.font = '17px system-ui, sans-serif';
+  ctx.fillText('Press P to resume', VIEW.width / 2, VIEW.height / 2 + 28);
+}
