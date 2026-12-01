@@ -138,10 +138,6 @@ function stageGather(game, rng, sfx) {
 }
 
 // setMove wants an input object only for symmetry; the autopilot drives game.autoMove.
-function fakeInputless() {
-  return fakeInput();
-}
-
 function stageNight(game, rng, sfx) {
   // Give the survivor a stocked pack, build a campfire beside them, then jump to night.
   game.inv.wood = 14;
@@ -163,7 +159,7 @@ function stageNight(game, rng, sfx) {
   game.wasNight = true;
   for (let i = 0; i < 3; i += 1) {
     const a = (i / 3) * Math.PI * 2 + 0.5;
-    game.wolves.push(createWolf(p.x + Math.cos(a) * 300, p.y + Math.sin(a) * 300, 1));
+    game.wolves.push(createWolf(p.x + Math.cos(a) * 300, p.y + Math.sin(a) * 300, 1, rng));
   }
   // Hold the ground by the fire: swing only at wolves that reach the light, otherwise
   // step back to the fire. The pack comes to the survivor, so the frame keeps the fire,
@@ -205,7 +201,7 @@ function stageEnd(game, rng, sfx) {
   game.stats.gathered = 31;
   for (let i = 0; i < 6; i += 1) {
     const a = (i / 6) * Math.PI * 2;
-    game.wolves.push(createWolf(game.player.x + Math.cos(a) * 260, game.player.y + Math.sin(a) * 260, 3));
+    game.wolves.push(createWolf(game.player.x + Math.cos(a) * 260, game.player.y + Math.sin(a) * 260, 3, rng));
   }
   // Stand and swing at the nearest wolf; six of them still drag the survivor down.
   runFor(game, END_LIMIT_SECONDS, (g) => {

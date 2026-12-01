@@ -1,7 +1,7 @@
 // Emberwild — the living things. One file, one job: factories and tiny updates for the player,
 // the wolves, and the particles and floating text that make hits feel like hits.
 
-import { PLAYER, WOLF } from './config.js';
+import { PLAYER, WOLF, FIRE } from './config.js';
 import { clamp, dist, angleTo } from './random.js';
 
 export function createPlayer(spawn) {
@@ -20,10 +20,12 @@ export function createPlayer(spawn) {
   };
 }
 
-export function createWolf(x, y, day) {
+export function createWolf(x, y, day, rng) {
   return {
     x, y,
     radius: WOLF.radius,
+    // Gait phase from the seeded RNG so the same seed walks the same way.
+    walkPhase: rng ? rng.range(0, 6) : 0,
     hp: WOLF.baseHp + WOLF.hpPerDay * (day - 1),
     maxHp: WOLF.baseHp + WOLF.hpPerDay * (day - 1),
     speed: WOLF.speed + WOLF.speedPerDay * (day - 1),
@@ -32,7 +34,6 @@ export function createWolf(x, y, day) {
     retreatUntil: 0, // after a bite the wolf backs off a beat, so bites stagger
     slowUntil: 0,
     flash: 0,
-    walkPhase: Math.random() * 6,
     state: 'hunt',
     facing: 0,
   };
@@ -53,10 +54,10 @@ export function stepWolf(wolf, player, fires, now, dt) {
   // Wolves will not step inside a campfire's keep-out ring.
   for (const fire of fires) {
     const d = dist(wolf.x, wolf.y, fire.x, fire.y);
-    if (d < 110) {
+    if (d < FIRE.wolfKeepOut) {
       const a = angleTo(fire.x, fire.y, wolf.x, wolf.y);
-      tx = fire.x + Math.cos(a) * 160;
-      ty = fire.y + Math.sin(a) * 160;
+      tx = fire.x + Math.cos(a) * (FIRE.wolfKeepOut + 50);
+      ty = fire.y + Math.sin(a) * (FIRE.wolfKeepOut + 50);
     }
   }
   const a = angleTo(wolf.x, wolf.y, tx, ty);
@@ -75,17 +76,18 @@ export function stepWolf(wolf, player, fires, now, dt) {
 }
 
 /** A short-lived speck: wood chips, leaves, blood, embers, sparkles. */
-export function spawnBurst(particles, x, y, color, count, speed = 120, life = 0.6, size = 4) {
+export function spawnBurst(particles, x, y, color, count, speed = 120, life = 0.6, size = 4, rng = null) {
+  const rnd = rng ? () => rng.next() : Math.random;
   for (let i = 0; i < count; i += 1) {
-    const a = Math.random() * Math.PI * 2;
-    const v = speed * (0.4 + Math.random() * 0.8);
+    const a = rnd() * Math.PI * 2;
+    const v = speed * (0.4 + rnd() * 0.8);
     particles.push({
       x, y,
       vx: Math.cos(a) * v,
       vy: Math.sin(a) * v - 30,
-      life: life * (0.6 + Math.random() * 0.7),
+      life: life * (0.6 + rnd() * 0.7),
       maxLife: life,
-      size: size * (0.7 + Math.random() * 0.6),
+      size: size * (0.7 + rnd() * 0.6),
       color,
       gravity: 160,
     });

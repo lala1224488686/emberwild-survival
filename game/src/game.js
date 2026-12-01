@@ -42,6 +42,7 @@ export function createGame(seed) {
     buildMode: null, // 'campfire' | 'spikes' | null
     buildGhost: null, // {x, y, ok} while placing
     overReason: '',
+    warnedHunger: false,
     muted: false,
     camera: { x: clamp(world.spawn.x - VIEW.width / 2, 0, WORLD.width - VIEW.width), y: clamp(world.spawn.y - VIEW.height / 2, 0, WORLD.height - VIEW.height) },
     autoMove: null, // {x, y} unit vector, set by the demo autopilot
@@ -97,7 +98,7 @@ function freeSpot(game, x, y, minDist) {
 }
 
 /** Try to place the pending build at the mouse position; returns true when placed. */
-export function tryBuild(game, wx, wy, sfx) {
+export function tryBuild(game, wx, wy, sfx, rng) {
   const kind = game.buildMode;
   if (!kind) return false;
   const cost = COST[kind];
@@ -112,12 +113,12 @@ export function tryBuild(game, wx, wy, sfx) {
   pay(game, cost);
   if (kind === 'campfire') {
     game.fires.push({ x: wx, y: wy, born: game.time });
-    spawnBurst(game.particles, wx, wy, '#ffb347', 14, 90, 0.8, 5);
+    spawnBurst(game.particles, wx, wy, '#ffb347', 14, 90, 0.8, 5, rng);
     spawnFloat(game.floats, wx, wy - 20, 'Campfire built!', '#ffb347');
     toast(game, 'Campfire lit — warmth heals you, wolves keep their distance');
   } else {
     game.spikes.push({ x: wx, y: wy, born: game.time });
-    spawnBurst(game.particles, wx, wy, '#c9a06a', 10, 80, 0.6, 4);
+    spawnBurst(game.particles, wx, wy, '#c9a06a', 10, 80, 0.6, 4, rng);
     spawnFloat(game.floats, wx, wy - 20, 'Spikes set!', '#e8c890');
     toast(game, 'Spike trap set — wolves that step on it bleed');
   }
@@ -129,7 +130,7 @@ export function tryBuild(game, wx, wy, sfx) {
 }
 
 /** One axe/swing hit on the nearest resource in range. */
-function gatherHit(game, sfx) {
+function gatherHit(game, sfx, rng) {
   const p = game.player;
   const found = nearestResource(game.world, p.x, p.y, PLAYER.gatherRange);
   if (!found) return false;
@@ -139,7 +140,7 @@ function gatherHit(game, sfx) {
     item.berries = 0;
     item.regrow = BUSH.regrowSeconds;
     game.stats.gathered += BUSH.berries;
-    spawnBurst(game.particles, item.x, item.y - 8, '#c93a5e', 10, 90, 0.6, 4);
+    spawnBurst(game.particles, item.x, item.y - 8, '#c93a5e', 10, 90, 0.6, 4, rng);
     spawnFloat(game.floats, item.x, item.y - 24, `+${BUSH.berries} Berries`, '#ff8fb0');
     if (sfx) sfx.pickup();
     return true;
@@ -147,10 +148,10 @@ function gatherHit(game, sfx) {
   item.hp -= 1;
   item.shake = 0.25;
   if (kind === 'tree') {
-    spawnBurst(game.particles, item.x, item.y, '#7ec850', 8, 110, 0.55, 4);
+    spawnBurst(game.particles, item.x, item.y, '#7ec850', 8, 110, 0.55, 4, rng);
     if (sfx) sfx.chop();
   } else {
-    spawnBurst(game.particles, item.x, item.y, '#b9b9c0', 8, 110, 0.55, 4);
+    spawnBurst(game.particles, item.x, item.y, '#b9b9c0', 8, 110, 0.55, 4, rng);
     if (sfx) sfx.mine();
   }
   if (item.hp <= 0) {
@@ -159,12 +160,12 @@ function gatherHit(game, sfx) {
       game.stats.gathered += TREE.wood;
       game.stats.chopped += 1;
       spawnFloat(game.floats, item.x, item.y - 30, `+${TREE.wood} Wood`, '#a8e063');
-      spawnBurst(game.particles, item.x, item.y - 10, '#8a5a2b', 16, 150, 0.8, 5);
+      spawnBurst(game.particles, item.x, item.y - 10, '#8a5a2b', 16, 150, 0.8, 5, rng);
     } else {
       game.inv.stone += ROCK.stone;
       game.stats.gathered += ROCK.stone;
       spawnFloat(game.floats, item.x, item.y - 30, `+${ROCK.stone} Stone`, '#d5d5dd');
-      spawnBurst(game.particles, item.x, item.y - 10, '#9a9aa2', 16, 150, 0.8, 5);
+      spawnBurst(game.particles, item.x, item.y - 10, '#9a9aa2', 16, 150, 0.8, 5, rng);
     }
     if (sfx) sfx.pickup();
   }
@@ -172,7 +173,7 @@ function gatherHit(game, sfx) {
 }
 
 /** One spear swing: hits wolves inside the arc in front of the player. */
-function attack(game, sfx) {
+function attack(game, sfx, rng) {
   const p = game.player;
   if (p.attackCd > 0) return;
   p.attackCd = PLAYER.attackCooldown;
@@ -191,14 +192,14 @@ function attack(game, sfx) {
     const kb = 12;
     w.x += Math.cos(a) * kb;
     w.y += Math.sin(a) * kb;
-    spawnBurst(game.particles, w.x, w.y, '#e5484d', 10, 130, 0.5, 4);
+    spawnBurst(game.particles, w.x, w.y, '#e5484d', 10, 130, 0.5, 4, rng);
     hitAny = true;
     if (w.hp <= 0) {
       game.wolves.splice(i, 1);
       game.stats.slain += 1;
       game.inv.food += WOLF.meatDrop;
       spawnFloat(game.floats, w.x, w.y - 20, `Wolf down! +${WOLF.meatDrop} Meat`, '#ffd166');
-      spawnBurst(game.particles, w.x, w.y, '#8a5a2b', 14, 140, 0.7, 5);
+      spawnBurst(game.particles, w.x, w.y, '#8a5a2b', 14, 140, 0.7, 5, rng);
       if (sfx) sfx.wolfDie();
     }
   }
@@ -218,7 +219,7 @@ function spawnWolves(game, rng) {
   const r = 560 + rng.range(0, 120);
   const x = clamp(p.x + Math.cos(a) * r, 60, WORLD.width - 60);
   const y = clamp(p.y + Math.sin(a) * r, 60, WORLD.height - 60);
-  game.wolves.push(createWolf(x, y, game.day));
+  game.wolves.push(createWolf(x, y, game.day, rng));
   toast(game, game.day === 1 ? 'Something moves in the dark… wolves!' : 'More wolves close in!');
 }
 
@@ -235,6 +236,7 @@ export function stepGame(game, input, sfx, rng) {
   if (game.dayT >= 1) {
     game.dayT -= 1;
     game.day += 1;
+    game.wolves.length = 0; // dawn sends the pack home at once, no stragglers
     toast(game, `Day ${game.day} — you survived the night!  +${SCORE.perDay} pts`);
     if (sfx) sfx.dawn();
   }
@@ -310,35 +312,39 @@ export function stepGame(game, input, sfx, rng) {
       if (game.buildMode) {
         const wx = game.camera.x + input.mouse.x;
         const wy = game.camera.y + input.mouse.y;
-        tryBuild(game, wx, wy, sfx);
+        tryBuild(game, wx, wy, sfx, rng);
       } else {
         // Aim the spear at the click, then swing. A click on a resource gathers it.
         const wx = game.camera.x + input.mouse.x;
         const wy = game.camera.y + input.mouse.y;
         p.facing = angleTo(p.x, p.y, wx, wy);
+        // A click on a resource in reach gathers it; any other click swings the spear.
         const near = nearestResource(game.world, p.x, p.y, PLAYER.gatherRange);
-        const wolfNear = game.wolves.some((w) => dist(p.x, p.y, w.x, w.y) < PLAYER.attackRange + w.radius + 10);
         if (near && dist(p.x, p.y, near.item.x, near.item.y) < PLAYER.gatherRange + near.item.radius) {
-          gatherHit(game, sfx);
-        } else if (wolfNear || dist(p.x, p.y, wx, wy) < 200) {
-          attack(game, sfx);
+          gatherHit(game, sfx, rng);
         } else {
-          attack(game, sfx);
+          attack(game, sfx, rng);
         }
       }
     }
-    if (input.wasPressed('e', ' ')) gatherHit(game, sfx);
-    if (input.wasPressed('f')) attack(game, sfx);
+    if (input.wasPressed('e', ' ')) gatherHit(game, sfx, rng);
+    if (input.wasPressed('f')) attack(game, sfx, rng);
   }
   if (game.autoAct === 'gather' && game.gatherCd <= 0) {
-    gatherHit(game, sfx);
+    gatherHit(game, sfx, rng);
     game.gatherCd = 0.45;
   }
-  if (game.autoAct === 'attack') attack(game, sfx);
+  if (game.autoAct === 'attack') attack(game, sfx, rng);
   game.gatherCd = Math.max(0, (game.gatherCd || 0) - STEP);
 
   // --- hunger & health ------------------------------------------------------
   p.hunger = clampStat(p.hunger - PLAYER.hungerDrain * STEP, PLAYER.maxHunger);
+  if (p.hunger < 20 && !game.warnedHunger) {
+    game.warnedHunger = true;
+    toast(game, 'You are starving — eat berries (Q) before your health drains!');
+  } else if (p.hunger > 30) {
+    game.warnedHunger = false;
+  }
   if (p.hunger <= 0) {
     p.hp -= PLAYER.starveDps * STEP;
   }
@@ -373,7 +379,7 @@ export function stepGame(game, input, sfx, rng) {
       if (dist(w.x, w.y, s.x, s.y) < SPIKE.radius + w.radius * 0.5) {
         w.hp -= SPIKE.damage * STEP * 2;
         w.slowUntil = game.time + SPIKE.slowSeconds;
-        if (Math.random() < STEP * 6) spawnBurst(game.particles, w.x, w.y, '#e8c890', 3, 80, 0.4, 3);
+        if (rng.next() < STEP * 6) spawnBurst(game.particles, w.x, w.y, '#e8c890', 3, 80, 0.4, 3, rng);
         if (w.hp <= 0) {
           game.wolves.splice(i, 1);
           game.stats.slain += 1;
@@ -394,12 +400,8 @@ export function stepGame(game, input, sfx, rng) {
       const fixed = collideWorld(game.world, p.x + Math.cos(a) * 34, p.y + Math.sin(a) * 34, PLAYER.radius);
       p.x = fixed.x;
       p.y = fixed.y;
-      spawnBurst(game.particles, p.x, p.y, '#e5484d', 8, 120, 0.5, 4);
+      spawnBurst(game.particles, p.x, p.y, '#e5484d', 8, 120, 0.5, 4, rng);
       if (sfx) sfx.hurt();
-    }
-    // Dawn sends the pack home.
-    if (night < 0.15 && game.dayT > 0.02) {
-      game.wolves.splice(i, 1);
     }
   }
 
